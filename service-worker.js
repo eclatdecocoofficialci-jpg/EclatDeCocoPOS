@@ -1,6 +1,7 @@
-const CACHE_NAME = "eclat-de-coco-pos-v122";
+const CACHE_NAME = "eclat-de-coco-pos-v123";
 
 const urlsToCache = [
+
   "./",
   "./index.html",
   "./pos.html",
@@ -12,69 +13,103 @@ const urlsToCache = [
   "./reports.html",
   "./inventory.html",
   "./products.html",
+
   "./gestion.js",
   "./gestion.css",
+
   "./script.js?v=61",
   "./style.css?v=61",
   "./manifest.json?v=61",
+
   "./icon-192.png",
   "./icon-512.png",
   "./coco-bg.jpg"
+
 ];
 
-/* ================= INSTALL ================= */
+/* ================= INSTALLATION ================= */
 
 self.addEventListener("install", event => {
 
   event.waitUntil(
+
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(urlsToCache.map(url =>
-        new Request(url, {cache: "reload"})
-      )))
-      .then(() => self.skipWaiting())
+
+    .then(cache => {
+
+      return cache.addAll(
+
+        urlsToCache.map(url =>
+
+          new Request(url, {
+            cache: "reload"
+          })
+
+        )
+
+      );
+
+    })
+
+    .then(() => self.skipWaiting())
+
   );
 
 });
 
-/* ================= ACTIVATE ================= */
+/* ================= ACTIVATION ================= */
 
 self.addEventListener("activate", event => {
 
   event.waitUntil(
 
-    caches.keys().then(keys =>
+    caches.keys()
 
-      Promise.all(
+    .then(keys => Promise.all(
 
-        keys
-          .filter(key =>
-            key.startsWith("eclat-de-coco-pos-") &&
-            key !== CACHE_NAME
-          )
-          .map(key => caches.delete(key))
+      keys
+
+      .filter(key =>
+
+        key.startsWith("eclat-de-coco-pos-")
+
+        && key !== CACHE_NAME
 
       )
 
-    ).then(() => self.clients.claim())
+      .map(key => caches.delete(key))
+
+    ))
+
+    .then(() => self.clients.claim())
 
   );
 
 });
 
-/* ================= FETCH ================= */
+/* ================= REQUÊTES ================= */
 
 self.addEventListener("fetch", event => {
 
   const req = event.request;
+
   const url = new URL(req.url);
 
-  if(req.method !== "GET") return;
+  if(
 
-  if(url.origin !== self.location.origin) return;
+    req.method !== "GET"
 
-  if(!url.href.startsWith(self.registration.scope)) return;
+    || url.origin !== self.location.origin
 
-  /* ================= HTML PAGES ================= */
+    || !url.href.startsWith(self.registration.scope)
+
+  ){
+
+    return;
+
+  }
+
+  /* ================= PAGES HTML ================= */
 
   if(req.mode === "navigate"){
 
@@ -84,36 +119,50 @@ self.addEventListener("fetch", event => {
 
         const cache = await caches.open(CACHE_NAME);
 
-        try {
+        try{
 
           const response = await fetch(req);
 
           if(response.ok){
 
-            try {
-              await cache.put(req, response.clone());
-            } catch(error) {
-              console.warn("Cache error", error);
+            try{
+
+              await cache.put(req,response.clone());
+
+            }catch(error){
+
+              console.warn("Cache error",error);
+
             }
 
           }
 
           return response;
 
-        } catch(error) {
+        }catch(error){
 
-          const cached = await cache.match(req, {
-            ignoreSearch: true
+          const cached = await cache.match(req,{
+
+            ignoreSearch:true
+
           });
 
           return cached || new Response(
+
             "Page indisponible hors connexion.",
+
             {
-              status: 503,
-              headers: {
-                "Content-Type": "text/plain; charset=utf-8"
+
+              status:503,
+
+              headers:{
+
+                "Content-Type":"text/plain; charset=utf-8"
+
               }
+
             }
+
           );
 
         }
@@ -126,7 +175,7 @@ self.addEventListener("fetch", event => {
 
   }
 
-  /* ================= CSS / JS / IMAGES ================= */
+  /* ================= RESSOURCES ================= */
 
   event.respondWith(
 
@@ -136,29 +185,44 @@ self.addEventListener("fetch", event => {
 
       const cached = await cache.match(req);
 
-      if(cached) return cached;
+      if(cached){
 
-      try {
+        return cached;
+
+      }
+
+      try{
 
         const response = await fetch(req);
 
         if(response.ok){
 
-          try {
-            await cache.put(req, response.clone());
-          } catch(error) {
-            console.warn("Cache error", error);
+          try{
+
+            await cache.put(req,response.clone());
+
+          }catch(error){
+
+            console.warn("Cache error",error);
+
           }
 
         }
 
         return response;
 
-      } catch(error) {
+      }catch(error){
 
         return new Response(
+
           "Ressource indisponible hors connexion.",
-          {status: 503}
+
+          {
+
+            status:503
+
+          }
+
         );
 
       }
