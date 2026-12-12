@@ -1095,29 +1095,27 @@ document.addEventListener('suppliersUpdated',refreshPage);
 /* ================= FILTRES ================= */
 
 $('search').oninput = render;
-
 $('month').oninput = render;
+$('filterSupplier').onchange = render;
+$('filterPayment').onchange = render;
 
+/* ================= HORLOGE ================= */
 
-$('clock').textContent =
+function tick(){
 
-'🕒 Heure actuelle : ' +
-
-stamp(new Date().toISOString());
+  $('clock').textContent =
+    '🕒 Heure actuelle : ' +
+    stamp(new Date().toISOString());
 
 }
+
 /* ================= INITIALISATION ================= */
 
 syncData();
-
 updateSupplierLists();
-
 resetForm();
-
 render();
-
 tick();
-
 setInterval(tick,1000);
 
 </script>
