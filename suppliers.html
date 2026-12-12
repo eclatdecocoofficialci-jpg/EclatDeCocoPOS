@@ -49,22 +49,24 @@
 </select>
 
 <label>Téléphone</label>
-<input id="phone" type="tel" placeholder="Numéro de téléphone">
+<input id="phone" type="tel">
 
 <label>Email</label>
-<input id="email" type="email" placeholder="Facultatif">
+<input id="email" type="email">
 
 <label>Pays</label>
 <input id="country" value="Côte d'Ivoire">
 
 <label>Adresse</label>
-<textarea id="address" placeholder="Ville, commune, adresse"></textarea>
+<textarea id="address"></textarea>
 
 <label>Site internet</label>
-<input id="website" placeholder="Facultatif">
+<input id="website">
 
 <label>Notes complémentaires</label>
-<textarea id="notes" placeholder="Informations utiles"></textarea>
+<textarea id="notes"></textarea>
+
+<p id="duplicateMessage" style="color:#e91e63"></p>
 
 <button class="primary" type="submit">
 Enregistrer le fournisseur
@@ -113,7 +115,7 @@ Annuler
 
 <h2 id="folderName"></h2>
 
-<button onclick="document.getElementById('folder').close()">
+<button onclick="this.closest('dialog').close()">
 Fermer
 </button>
 
@@ -145,11 +147,15 @@ Fermer
 let editing = null;
 let currentFolder = null;
 
+/* ================= ACHATS ================= */
+
 function purchases(id){
 
 return expenses.filter(e => e.supplierId === id);
 
 }
+
+/* ================= FORMULAIRE ================= */
 
 function resetForm(){
 
@@ -159,9 +165,41 @@ $('supplierForm').reset();
 
 $('country').value = "Côte d'Ivoire";
 
-$('formTitle').textContent = "Ajouter un fournisseur";
+$('duplicateMessage').textContent = '';
+
+$('formTitle').textContent = 'Ajouter un fournisseur';
 
 }
+
+/* ================= DOUBLONS ================= */
+
+function duplicateSupplier(name){
+
+syncData();
+
+return suppliers.find(s =>
+
+s.id !== editing
+
+&& normalizeName(s.name) === normalizeName(name)
+
+);
+
+}
+
+$('supplierName').oninput = function(){
+
+const found = duplicateSupplier(this.value);
+
+$('duplicateMessage').textContent = found
+
+? 'Ce fournisseur existe déjà : ' + found.name
+
+: '';
+
+};
+
+/* ================= ENREGISTREMENT ================= */
 
 $('supplierForm').onsubmit = function(event){
 
@@ -171,13 +209,25 @@ const name = $('supplierName').value.trim();
 
 if(!name){
 
-alert("Nom du fournisseur obligatoire");
+alert('Nom du fournisseur obligatoire');
 
 return;
 
 }
 
-suppliers = read('suppliers');
+syncData();
+
+const duplicate = duplicateSupplier(name);
+
+if(duplicate){
+
+alert('Ce fournisseur existe déjà. Ouvrez son dossier pour modifier ses informations.');
+
+openFolder(duplicate.id);
+
+return;
+
+}
 
 const old = suppliers.find(s => s.id === editing);
 
@@ -214,7 +264,9 @@ website:$('website').value.trim(),
 notes:$('notes').value.trim(),
 
 createdAt:old
+
 ? old.createdAt || null
+
 : new Date().toISOString(),
 
 updatedAt:new Date().toISOString()
@@ -235,21 +287,27 @@ suppliers = next;
 
 resetForm();
 
+document.dispatchEvent(
+new Event('suppliersUpdated')
+);
+
 render();
 
-alert("Fournisseur enregistré avec succès ✓");
+alert('Fournisseur enregistré avec succès ✓');
 
 }catch(error){
 
-alert("Erreur : " + error.message);
+alert('Erreur : ' + error.message);
 
 }
 
 };
 
+/* ================= AFFICHAGE ================= */
+
 function render(){
 
-const q = $('search').value.toLowerCase().trim();
+const q = normalizeName($('search').value);
 
 const type = $('filterType').value;
 
@@ -285,11 +343,27 @@ const filtered = suppliers.filter(s =>
 
 (!type || s.type === type)
 
-&&
+&& normalizeName([
 
-[s.name,s.company,s.phone,s.country,s.address,s.type]
+s.name,
 
-.join(' ').toLowerCase().includes(q)
+s.company,
+
+s.phone,
+
+s.email,
+
+s.country,
+
+s.address,
+
+s.type
+
+].join(' ')).includes(q)
+
+).sort((a,b) =>
+
+String(a.name || '').localeCompare(String(b.name || ''),'fr')
 
 );
 
@@ -310,6 +384,8 @@ return `
 <p>📍 ${esc(s.country || '')} ${esc(s.address || '')}</p>
 
 <p>📞 ${esc(s.phone || 'Non renseigné')}</p>
+
+<small>${a.length} achat(s) enregistré(s)</small>
 
 <div class="cards">
 
@@ -369,7 +445,11 @@ Supprimer
 
 }
 
+/* ================= MODIFICATION ================= */
+
 function editSupplier(id){
+
+syncData();
 
 const s = suppliers.find(x => x.id === id);
 
@@ -395,7 +475,9 @@ $('website').value = s.website || '';
 
 $('notes').value = s.notes || '';
 
-$('formTitle').textContent = "Modifier le fournisseur";
+$('duplicateMessage').textContent = '';
+
+$('formTitle').textContent = 'Modifier le fournisseur';
 
 if($('folder').open){
 
@@ -409,29 +491,39 @@ window.scrollTo(0,0);
 
 }
 
+/* ================= SUPPRESSION ================= */
+
 function deleteSupplier(id){
 
-expenses = read('expenses');
+syncData();
 
 if(purchases(id).length > 0){
 
-alert("Impossible de supprimer ce fournisseur : des dépenses sont liées à son dossier.");
+alert('Impossible de supprimer ce fournisseur : des achats sont liés à son dossier.');
 
 return;
 
 }
 
-if(!confirm("Supprimer définitivement ce fournisseur ?")) return;
+if(!confirm('Supprimer définitivement ce fournisseur ?')) return;
 
 try{
 
-const next = read('suppliers').filter(s => s.id !== id);
+const next = suppliers.filter(s => s.id !== id);
 
 write('suppliers',next);
 
 suppliers = next;
 
-if(editing === id) resetForm();
+if(editing === id){
+
+resetForm();
+
+}
+
+document.dispatchEvent(
+new Event('suppliersUpdated')
+);
 
 render();
 
@@ -443,21 +535,31 @@ alert(error.message);
 
 }
 
+/* ================= DOSSIER FOURNISSEUR ================= */
+
 function openFolder(id){
 
-suppliers = read('suppliers');
-
-expenses = read('expenses');
+syncData();
 
 const s = suppliers.find(x => x.id === id);
 
-if(!s) return;
+if(!s){
+
+if($('folder').open){
+
+$('folder').close();
+
+}
+
+return;
+
+}
 
 currentFolder = id;
 
 const a = purchases(id);
 
-$('folderName').textContent = "Dossier : " + s.name;
+$('folderName').textContent = 'Dossier : ' + s.name;
 
 $('folderBody').innerHTML = `
 
@@ -575,7 +677,11 @@ Modifier les coordonnées
 
 <tbody>
 
-${a.slice().reverse().map(e => `
+${a.slice().sort((x,y) =>
+
+String(y.date || '').localeCompare(String(x.date || ''))
+
+).map(e => `
 
 <tr>
 
@@ -591,7 +697,11 @@ ${esc(e.date)}
 
 <td>
 
-${esc(e.name)}
+<strong>${esc(e.name)}</strong>
+
+<br>
+
+<small>${esc(e.category || '')}</small>
 
 <br>
 
@@ -605,7 +715,27 @@ ${esc(e.name)}
 
 <td>${money(Number(e.amount)-paid(e))}</td>
 
-<td>${esc(e.method || '—')}</td>
+<td>
+
+${esc(e.method || '—')}
+
+<br>
+
+<small>${
+
+paid(e) === Number(e.amount)
+
+? '✓ Payé'
+
+: paid(e) === 0
+
+? 'Non payé'
+
+: 'Paiement partiel'
+
+}</small>
+
+</td>
 
 <td>${docs(e) || '—'}</td>
 
@@ -629,6 +759,8 @@ $('folder').showModal();
 
 }
 
+/* ================= NOUVEL ACHAT ================= */
+
 function addPurchase(){
 
 if(!currentFolder) return;
@@ -639,15 +771,19 @@ location.href = './expenses.html?supplier='
 
 }
 
+/* ================= IMPRESSION ================= */
+
 function printFolder(){
 
-if(currentFolder){
+if(currentFolder && $('folder').open){
 
 window.print();
 
 }
 
 }
+
+/* ================= ACTIONS ================= */
 
 $('supplierList').onclick = function(event){
 
@@ -661,19 +797,29 @@ if(d.delete) deleteSupplier(d.delete);
 
 };
 
+/* ================= FILTRES ================= */
+
 $('search').oninput = render;
 
 $('filterType').onchange = render;
 
+/* ================= SYNCHRONISATION ================= */
+
 function refreshData(){
 
-suppliers = read('suppliers');
-
-expenses = read('expenses');
+syncData();
 
 render();
 
-if($('folder').open && currentFolder){
+if(
+
+$('folder').open
+
+&& currentFolder
+
+&& !$('documentDialog').open
+
+){
 
 openFolder(currentFolder);
 
@@ -683,15 +829,43 @@ openFolder(currentFolder);
 
 window.addEventListener('pageshow',refreshData);
 
+window.addEventListener('focus',refreshData);
+
 window.addEventListener('storage',function(event){
 
-if(event.key === 'suppliers' || event.key === 'expenses'){
+if(
+
+event.key === 'suppliers'
+
+|| event.key === 'expenses'
+
+|| event.key === null
+
+){
 
 refreshData();
 
 }
 
 });
+
+document.addEventListener('visibilitychange',function(){
+
+if(!document.hidden){
+
+refreshData();
+
+}
+
+});
+
+document.addEventListener('suppliersUpdated',refreshData);
+
+$('documentDialog').addEventListener('close',refreshData);
+
+/* ================= INITIALISATION ================= */
+
+syncData();
 
 resetForm();
 
