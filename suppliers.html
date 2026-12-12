@@ -2,231 +2,702 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<title>Suppliers | Éclat de Coco</title>
+<title>Éclat de Coco | Fournisseurs</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-
-<style>
-*{box-sizing:border-box;font-family:'Poppins',sans-serif}
-body{margin:0;background:#fff5fb;color:#333}
-
-/* NAV */
-nav{
-  background:#e91e63;
-  padding:15px 30px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  color:#fff;
-}
-nav a{color:#fff;text-decoration:none;margin-left:15px;font-weight:500}
-nav a.active{text-decoration:underline}
-
-/* LAYOUT */
-main{
-  display:grid;
-  grid-template-columns:35% 65%;
-  gap:20px;
-  padding:20px;
-}
-
-/* LEFT FORM */
-.form-panel{
-  background:#fff;
-  padding:20px;
-  border-radius:14px;
-  box-shadow:0 4px 10px rgba(233,30,99,.1);
-}
-.form-panel h2{color:#e91e63;margin-bottom:15px}
-
-.form-panel input, .form-panel textarea{
-  width:100%;
-  padding:10px;
-  margin-bottom:10px;
-  border-radius:8px;
-  border:2px solid #f8bbd0;
-}
-
-.form-panel button{
-  width:100%;
-  padding:12px;
-  background:#e91e63;
-  color:#fff;
-  border:none;
-  border-radius:8px;
-  font-weight:600;
-  cursor:pointer;
-}
-.form-panel button:hover{background:#d81b60}
-
-/* RIGHT TABLE */
-.table-panel{
-  background:#fff;
-  padding:20px;
-  border-radius:14px;
-  box-shadow:0 4px 10px rgba(233,30,99,.1);
-}
-.table-panel h2{color:#e91e63;margin-bottom:10px}
-
-table{
-  width:100%;
-  border-collapse:collapse;
-}
-th,td{
-  border:1px solid #f8bbd0;
-  padding:8px;
-  text-align:center;
-  font-size:.9em;
-}
-th{background:#ffe6ef;color:#e91e63}
-td[contenteditable="true"]{background:#fffdfd}
-
-/* FOOTER */
-footer{
-  margin-top:20px;
-  padding:15px;
-  text-align:center;
-  background:#f8bbd0;
-  font-weight:500;
-}
-
-/* RESPONSIVE */
-@media(max-width:900px){
-  main{grid-template-columns:1fr}
-}
-</style>
+<link rel="stylesheet" href="./gestion.css">
 </head>
 
 <body>
 
+<header>Éclat de Coco POS</header>
+
 <nav>
-  <h2>Éclat de Coco POS</h2>
-  <div>
-    <a href="index.html">POS</a>
-    <a href="products.html">Products</a>
-    <a href="inventory.html">Inventory</a>
-    <a class="active" href="suppliers.html">Suppliers</a>
-  </div>
+<a href="./dashboard.html">Dashboard</a>
+<a href="./pos.html">POS</a>
+<a href="./sales.html">Ventes</a>
+<a href="./products.html">Produits</a>
+<a href="./inventory.html">Inventory</a>
+<a href="./customers.html">Clients</a>
+<a href="./reports.html">Rapports</a>
+<a href="./expenses.html">Dépenses</a>
+<a href="./suppliers.html" class="active">Fournisseurs</a>
 </nav>
 
 <main>
 
-  <!-- FORMULAIRE GAUCHE -->
-  <section class="form-panel">
-    <h2>Ajouter un fournisseur</h2>
+<section>
 
-    <input id="name" placeholder="Nom du fournisseur">
-    <input id="company" placeholder="Entreprise">
-    <input id="phone" placeholder="Téléphone">
-    <input id="email" placeholder="Email">
-    <textarea id="address" placeholder="Adresse"></textarea>
+<h2 id="formTitle">Ajouter un fournisseur</h2>
 
-    <button onclick="addSupplier()">Enregistrer</button>
-  </section>
+<form id="supplierForm">
 
-  <!-- TABLEAU DROITE -->
-  <section class="table-panel">
-    <h2>Liste des fournisseurs</h2>
+<label>Nom du fournisseur *</label>
+<input id="supplierName" placeholder="Ex : Ingredia" required>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Nom</th>
-          <th>Entreprise</th>
-          <th>Téléphone</th>
-          <th>Email</th>
-          <th>Adresse</th>
-          <th>Action</th>
-        </tr>
-      </thead>
-      <tbody id="supplierTable"></tbody>
-    </table>
-  </section>
+<label>Entreprise</label>
+<input id="company" placeholder="Nom de l'entreprise">
+
+<label>Type de fournisseur</label>
+<select id="type">
+<option>Matières premières</option>
+<option>Emballages</option>
+<option>Parfums et fragrances</option>
+<option>Actifs cosmétiques</option>
+<option>Équipements</option>
+<option>Transport</option>
+<option>Autre</option>
+</select>
+
+<label>Téléphone</label>
+<input id="phone" type="tel" placeholder="Numéro de téléphone">
+
+<label>Email</label>
+<input id="email" type="email" placeholder="Facultatif">
+
+<label>Pays</label>
+<input id="country" value="Côte d'Ivoire">
+
+<label>Adresse</label>
+<textarea id="address" placeholder="Ville, commune, adresse"></textarea>
+
+<label>Site internet</label>
+<input id="website" placeholder="Facultatif">
+
+<label>Notes complémentaires</label>
+<textarea id="notes" placeholder="Informations utiles"></textarea>
+
+<button class="primary" type="submit">
+Enregistrer le fournisseur
+</button>
+
+<button type="button" onclick="resetForm()">
+Annuler
+</button>
+
+</form>
+
+</section>
+
+<section>
+
+<h2>Gestion des fournisseurs</h2>
+
+<div class="cards" id="metrics"></div>
+
+<div class="row">
+
+<input id="search" placeholder="Rechercher un fournisseur...">
+
+<select id="filterType">
+<option value="">Toutes les catégories</option>
+<option>Matières premières</option>
+<option>Emballages</option>
+<option>Parfums et fragrances</option>
+<option>Actifs cosmétiques</option>
+<option>Équipements</option>
+<option>Transport</option>
+<option>Autre</option>
+</select>
+
+</div>
+
+<div id="supplierList"></div>
+
+</section>
 
 </main>
 
-<footer>
-  2025 | Éclat de Coco Official | All Rights Reserved
-</footer>
+<dialog id="folder">
 
-<script>
-let suppliers = JSON.parse(localStorage.getItem("suppliers")) || [];
+<div class="row">
 
-function render(){
-  const tbody = document.getElementById("supplierTable");
-  tbody.innerHTML = "";
+<h2 id="folderName"></h2>
 
-  if(suppliers.length===0){
-    tbody.innerHTML='<tr><td colspan="6">Aucun fournisseur</td></tr>';
-    return;
-  }
+<button onclick="document.getElementById('folder').close()">
+Fermer
+</button>
 
-  suppliers.forEach((s,i)=>{
-    const tr=document.createElement("tr");
-    tr.innerHTML=`
-      <td contenteditable="true">${s.name}</td>
-      <td contenteditable="true">${s.company}</td>
-      <td contenteditable="true">${s.phone}</td>
-      <td contenteditable="true">${s.email}</td>
-      <td contenteditable="true">${s.address}</td>
-      <td><button onclick="removeSupplier(${i})">X</button></td>
-    `;
-    tbody.appendChild(tr);
-  });
-}
-
-function addSupplier(){
-
-  const s = {
-    id: crypto.randomUUID(),
-    name: document.getElementById("name").value.trim(),
-    company: document.getElementById("company").value.trim(),
-    phone: document.getElementById("phone").value.trim(),
-    email: document.getElementById("email").value.trim(),
-    address: document.getElementById("address").value.trim(),
-    createdAt: new Date().toISOString()
-  };
-
-  if(!s.name){
-    alert("Nom requis");
-    return;
-  }
-
-  suppliers.push(s);
-
-  localStorage.setItem("suppliers", JSON.stringify(suppliers));
-
-  document.getElementById("name").value = "";
-  document.getElementById("company").value = "";
-  document.getElementById("phone").value = "";
-  document.getElementById("email").value = "";
-  document.getElementById("address").value = "";
-
-  render();
-
-  alert("Fournisseur enregistré avec succès !");
-}
-
-function removeSupplier(i){
-  suppliers.splice(i,1);
-  localStorage.setItem("suppliers",JSON.stringify(suppliers));
-  render();
-}
-
-render();
-</script>
-<div class="main-content">
-
-  <!-- tout ton contenu ici -->
-  
 </div>
 
-<footer class="site-footer">
-  <div class="footer-inner">
-    <p>© 2025 Éclat de Coco Official</p>
-    <p class="sub">All rights reserved • Natural beauty inspired by Côte d’Ivoire 🌿🥥</p>
-  </div>
+<div id="folderBody"></div>
+
+</dialog>
+
+<dialog id="documentDialog">
+
+<button onclick="this.closest('dialog').close()">
+Fermer
+</button>
+
+<div id="preview"></div>
+
+</dialog>
+
+<footer>
+© 2026 Éclat de Coco Official
+• Côte d'Ivoire 🌿🥥
 </footer>
+
+<script src="./gestion.js"></script>
+
+<script>
+
+let editing = null;
+let currentFolder = null;
+
+function purchases(id){
+
+return expenses.filter(e => e.supplierId === id);
+
+}
+
+function resetForm(){
+
+editing = null;
+
+$('supplierForm').reset();
+
+$('country').value = "Côte d'Ivoire";
+
+$('formTitle').textContent = "Ajouter un fournisseur";
+
+}
+
+$('supplierForm').onsubmit = function(event){
+
+event.preventDefault();
+
+const name = $('supplierName').value.trim();
+
+if(!name){
+
+alert("Nom du fournisseur obligatoire");
+
+return;
+
+}
+
+suppliers = read('suppliers');
+
+const old = suppliers.find(s => s.id === editing);
+
+if(editing !== null && !old){
+
+alert("Ce fournisseur n'existe plus.");
+
+return;
+
+}
+
+const data = {
+
+...old,
+
+id:old?.id || uid(),
+
+name:name,
+
+company:$('company').value.trim(),
+
+type:$('type').value,
+
+phone:$('phone').value.trim(),
+
+email:$('email').value.trim(),
+
+country:$('country').value.trim(),
+
+address:$('address').value.trim(),
+
+website:$('website').value.trim(),
+
+notes:$('notes').value.trim(),
+
+createdAt:old
+? old.createdAt || null
+: new Date().toISOString(),
+
+updatedAt:new Date().toISOString()
+
+};
+
+const next = old
+
+? suppliers.map(s => s.id === editing ? data : s)
+
+: [...suppliers,data];
+
+try{
+
+write('suppliers',next);
+
+suppliers = next;
+
+resetForm();
+
+render();
+
+alert("Fournisseur enregistré avec succès ✓");
+
+}catch(error){
+
+alert("Erreur : " + error.message);
+
+}
+
+};
+
+function render(){
+
+const q = $('search').value.toLowerCase().trim();
+
+const type = $('filterType').value;
+
+const linked = expenses.filter(e =>
+
+suppliers.some(s => s.id === e.supplierId)
+
+);
+
+$('metrics').innerHTML = [
+
+['Fournisseurs',suppliers.length],
+
+['Total des achats',money(total(linked))],
+
+['Total payé',money(paidTotal(linked))],
+
+['Dettes fournisseurs',money(total(linked)-paidTotal(linked))]
+
+].map(([label,value]) => `
+
+<div class="metric">
+
+${label}
+
+<strong>${value}</strong>
+
+</div>
+
+`).join('');
+
+const filtered = suppliers.filter(s =>
+
+(!type || s.type === type)
+
+&&
+
+[s.name,s.company,s.phone,s.country,s.address,s.type]
+
+.join(' ').toLowerCase().includes(q)
+
+);
+
+$('supplierList').innerHTML = filtered.map(s => {
+
+const a = purchases(s.id);
+
+return `
+
+<div class="supplier" style="margin-top:15px;padding:16px">
+
+<h3>📁 ${esc(s.name)}</h3>
+
+<p>${esc(s.company || '')}</p>
+
+<p>${esc(s.type || 'Non renseigné')}</p>
+
+<p>📍 ${esc(s.country || '')} ${esc(s.address || '')}</p>
+
+<p>📞 ${esc(s.phone || 'Non renseigné')}</p>
+
+<div class="cards">
+
+<div class="metric">
+
+Achats
+
+<strong>${money(total(a))}</strong>
+
+</div>
+
+<div class="metric">
+
+Payé
+
+<strong>${money(paidTotal(a))}</strong>
+
+</div>
+
+<div class="metric">
+
+Reste à payer
+
+<strong>${money(total(a)-paidTotal(a))}</strong>
+
+</div>
+
+</div>
+
+<div class="row" style="margin-top:12px;flex-wrap:wrap">
+
+<button class="primary" data-folder="${esc(s.id)}">
+
+Ouvrir le dossier
+
+</button>
+
+<button data-edit="${esc(s.id)}">
+
+Modifier
+
+</button>
+
+<button class="danger" data-delete="${esc(s.id)}">
+
+Supprimer
+
+</button>
+
+</div>
+
+</div>
+
+`;
+
+}).join('') || '<p>Aucun fournisseur trouvé.</p>';
+
+}
+
+function editSupplier(id){
+
+const s = suppliers.find(x => x.id === id);
+
+if(!s) return;
+
+editing = id;
+
+$('supplierName').value = s.name || '';
+
+$('company').value = s.company || '';
+
+$('type').value = s.type || 'Autre';
+
+$('phone').value = s.phone || '';
+
+$('email').value = s.email || '';
+
+$('country').value = s.country || '';
+
+$('address').value = s.address || '';
+
+$('website').value = s.website || '';
+
+$('notes').value = s.notes || '';
+
+$('formTitle').textContent = "Modifier le fournisseur";
+
+if($('folder').open){
+
+$('folder').close();
+
+}
+
+$('supplierName').focus();
+
+window.scrollTo(0,0);
+
+}
+
+function deleteSupplier(id){
+
+expenses = read('expenses');
+
+if(purchases(id).length > 0){
+
+alert("Impossible de supprimer ce fournisseur : des dépenses sont liées à son dossier.");
+
+return;
+
+}
+
+if(!confirm("Supprimer définitivement ce fournisseur ?")) return;
+
+try{
+
+const next = read('suppliers').filter(s => s.id !== id);
+
+write('suppliers',next);
+
+suppliers = next;
+
+if(editing === id) resetForm();
+
+render();
+
+}catch(error){
+
+alert(error.message);
+
+}
+
+}
+
+function openFolder(id){
+
+suppliers = read('suppliers');
+
+expenses = read('expenses');
+
+const s = suppliers.find(x => x.id === id);
+
+if(!s) return;
+
+currentFolder = id;
+
+const a = purchases(id);
+
+$('folderName').textContent = "Dossier : " + s.name;
+
+$('folderBody').innerHTML = `
+
+<h3>Informations du fournisseur</h3>
+
+<p><strong>Nom :</strong> ${esc(s.name)}</p>
+
+<p><strong>Entreprise :</strong> ${esc(s.company || '—')}</p>
+
+<p><strong>Catégorie :</strong> ${esc(s.type || '—')}</p>
+
+<p><strong>Téléphone :</strong> ${esc(s.phone || '—')}</p>
+
+<p><strong>Email :</strong> ${esc(s.email || '—')}</p>
+
+<p><strong>Pays :</strong> ${esc(s.country || '—')}</p>
+
+<p><strong>Adresse :</strong> ${esc(s.address || '—')}</p>
+
+<p><strong>Site internet :</strong> ${esc(s.website || '—')}</p>
+
+<p><strong>Notes :</strong> ${esc(s.notes || '—')}</p>
+
+<p><strong>Date de création :</strong> ${esc(stamp(s.createdAt))}</p>
+
+<hr>
+
+<h3>Situation financière</h3>
+
+<div class="cards">
+
+<div class="metric">
+
+Total des achats
+
+<strong>${money(total(a))}</strong>
+
+</div>
+
+<div class="metric">
+
+Total payé
+
+<strong>${money(paidTotal(a))}</strong>
+
+</div>
+
+<div class="metric">
+
+Reste à payer
+
+<strong>${money(total(a)-paidTotal(a))}</strong>
+
+</div>
+
+<div class="metric">
+
+Nombre d'achats
+
+<strong>${a.length}</strong>
+
+</div>
+
+</div>
+
+<div class="row" style="margin:20px 0;flex-wrap:wrap">
+
+<button class="primary" onclick="addPurchase()">
+
++ Ajouter un achat
+
+</button>
+
+<button onclick="printFolder()">
+
+Imprimer le dossier
+
+</button>
+
+<button onclick="editSupplier(currentFolder)">
+
+Modifier les coordonnées
+
+</button>
+
+</div>
+
+<h3>Historique des achats</h3>
+
+<div class="scroll">
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>Date / Heure</th>
+
+<th>Désignation</th>
+
+<th>Montant</th>
+
+<th>Payé</th>
+
+<th>Reste</th>
+
+<th>Paiement</th>
+
+<th>Factures</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+${a.slice().reverse().map(e => `
+
+<tr>
+
+<td>
+
+${esc(e.date)}
+
+<br>
+
+<small>${esc(stamp(e.createdAt))}</small>
+
+</td>
+
+<td>
+
+${esc(e.name)}
+
+<br>
+
+<small>${esc(e.reference || '')}</small>
+
+</td>
+
+<td>${money(e.amount)}</td>
+
+<td>${money(paid(e))}</td>
+
+<td>${money(Number(e.amount)-paid(e))}</td>
+
+<td>${esc(e.method || '—')}</td>
+
+<td>${docs(e) || '—'}</td>
+
+</tr>
+
+`).join('') || '<tr><td colspan="7">Aucun achat enregistré</td></tr>'}
+
+</tbody>
+
+</table>
+
+</div>
+
+`;
+
+if(!$('folder').open){
+
+$('folder').showModal();
+
+}
+
+}
+
+function addPurchase(){
+
+if(!currentFolder) return;
+
+location.href = './expenses.html?supplier='
+
++ encodeURIComponent(currentFolder);
+
+}
+
+function printFolder(){
+
+if(currentFolder){
+
+window.print();
+
+}
+
+}
+
+$('supplierList').onclick = function(event){
+
+const d = event.target.dataset;
+
+if(d.folder) openFolder(d.folder);
+
+if(d.edit) editSupplier(d.edit);
+
+if(d.delete) deleteSupplier(d.delete);
+
+};
+
+$('search').oninput = render;
+
+$('filterType').onchange = render;
+
+function refreshData(){
+
+suppliers = read('suppliers');
+
+expenses = read('expenses');
+
+render();
+
+if($('folder').open && currentFolder){
+
+openFolder(currentFolder);
+
+}
+
+}
+
+window.addEventListener('pageshow',refreshData);
+
+window.addEventListener('storage',function(event){
+
+if(event.key === 'suppliers' || event.key === 'expenses'){
+
+refreshData();
+
+}
+
+});
+
+resetForm();
+
+render();
+
+</script>
+
 </body>
 </html>
