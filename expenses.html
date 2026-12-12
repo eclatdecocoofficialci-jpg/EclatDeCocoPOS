@@ -31,8 +31,8 @@
 
 <form id="form">
 
-<label>Nom de la dépense</label>
-<input id="name" type="text" required>
+<label>Nom de la dépense *</label>
+<input id="name" placeholder="Ex : Fragrance Coco tropicale" required>
 
 <label>Catégorie</label>
 <select id="category">
@@ -42,6 +42,8 @@
 <option value="Fournitures">Produits</option>
 <option>Matières premières</option>
 <option>Emballages</option>
+<option>Parfums et fragrances</option>
+<option>Actifs cosmétiques</option>
 <option>Équipements</option>
 <option>Douane</option>
 <option>Électricité</option>
@@ -50,10 +52,17 @@
 </select>
 
 <label>Fournisseur</label>
+
 <select id="supplier"></select>
 
-<label>Montant total FCFA</label>
-<input id="amount" type="number" min="1" required>
+<button type="button" class="soft" id="addSupplierBtn" style="width:100%;margin:8px 0 15px">
+
++ Ajouter un nouveau fournisseur
+
+</button>
+
+<label>Montant total FCFA *</label>
+<input id="amount" type="number" min="1" step="1" required>
 
 <label>Statut du paiement</label>
 <select id="status">
@@ -63,11 +72,14 @@
 </select>
 
 <div id="paidLabel" style="display:none">
+
 <label>Montant payé</label>
-<input id="paid" type="number" min="0">
+<input id="paid" type="number" min="0" step="1">
+
 </div>
 
 <label>Mode de paiement</label>
+
 <select id="method">
 <option value="">Non renseigné</option>
 <option>Cash</option>
@@ -78,17 +90,17 @@
 <option>Virement</option>
 </select>
 
-<label>Date d'achat</label>
+<label>Date d'achat *</label>
 <input id="date" type="date" required>
 
 <small id="clock"></small>
 
 <label>Numéro de facture</label>
-<input id="reference">
+<input id="reference" placeholder="Référence facultative">
 
 <div class="upload">
 
-<h3>📎 Joindre une facture</h3>
+<h3>📎 Factures et justificatifs</h3>
 
 <label for="photos">🖼️ Photothèque</label>
 <input id="photos" type="file" accept="image/*" multiple>
@@ -96,7 +108,7 @@
 <label for="camera">📷 Prendre une photo</label>
 <input id="camera" type="file" accept="image/*" capture="environment">
 
-<label for="pdf">📁 Fichiers PDF</label>
+<label for="pdf">📁 Ajouter un PDF</label>
 <input id="pdf" type="file" accept="application/pdf,image/*" multiple>
 
 <div id="attachments"></div>
@@ -104,13 +116,23 @@
 </div>
 
 <label>Notes complémentaires</label>
-<textarea id="notes"></textarea>
 
-<button class="primary" id="save" type="submit">Enregistrer la dépense</button>
+<textarea id="notes" placeholder="Informations sur cet achat"></textarea>
 
-<button type="button" onclick="resetForm()">Annuler</button>
+<button class="primary" id="save" type="submit">
+
+Enregistrer la dépense
+
+</button>
+
+<button type="button" onclick="resetForm()">
+
+Annuler
+
+</button>
 
 </form>
+
 </section>
 
 <section>
@@ -120,22 +142,49 @@
 <div class="cards" id="metrics"></div>
 
 <div class="row">
+
 <input id="search" placeholder="Rechercher une dépense...">
+
 <input id="month" type="month">
+
+</div>
+
+<div class="row" style="margin:12px 0">
+
+<select id="filterSupplier">
+
+<option value="">Tous les fournisseurs</option>
+
+</select>
+
+<select id="filterPayment">
+
+<option value="">Tous les paiements</option>
+<option value="full">Payé</option>
+<option value="partial">Partiellement payé</option>
+<option value="none">Non payé</option>
+
+</select>
+
 </div>
 
 <div class="scroll">
 
 <table>
+
 <thead>
+
 <tr>
+
 <th>Nom / Catégorie</th>
 <th>Fournisseur</th>
 <th>Montant / Payé</th>
 <th>Date / Heure</th>
 <th>Factures</th>
 <th>Action</th>
+
 </tr>
+
 </thead>
 
 <tbody id="rows"></tbody>
@@ -148,15 +197,94 @@
 
 </main>
 
-<footer>
-© 2026 Éclat de Coco Official
-• Côte d'Ivoire 🌿🥥
-</footer>
+<!-- CRÉATION RAPIDE FOURNISSEUR -->
+
+<dialog id="quickSupplierDialog">
+
+<div class="row">
+
+<h2>Ajouter un fournisseur</h2>
+
+<button type="button" onclick="closeQuickSupplier()">
+
+Fermer
+
+</button>
+
+</div>
+
+<p>Le fournisseur sera automatiquement ajouté à votre liste et disposera de son propre dossier.</p>
+
+<form id="quickSupplierForm">
+
+<label>Nom du fournisseur *</label>
+<input id="quickName" placeholder="Ex : Ingredia" required>
+
+<label>Entreprise</label>
+<input id="quickCompany" placeholder="Nom de l'entreprise">
+
+<label>Type de fournisseur</label>
+
+<select id="quickType">
+<option>Matières premières</option>
+<option>Emballages</option>
+<option>Parfums et fragrances</option>
+<option>Actifs cosmétiques</option>
+<option>Équipements</option>
+<option>Transport</option>
+<option>Autre</option>
+</select>
+
+<label>Téléphone</label>
+<input id="quickPhone" type="tel">
+
+<label>Email</label>
+<input id="quickEmail" type="email">
+
+<label>Pays</label>
+<input id="quickCountry" value="Côte d'Ivoire">
+
+<label>Adresse</label>
+<textarea id="quickAddress"></textarea>
+
+<p id="duplicateMessage" style="color:#e91e63"></p>
+
+<button type="submit" class="primary">
+
+Enregistrer et sélectionner
+
+</button>
+
+<button type="button" onclick="closeQuickSupplier()">
+
+Annuler
+
+</button>
+
+</form>
+
+</dialog>
+
+<!-- CONSULTATION FACTURES -->
 
 <dialog id="documentDialog">
-<button onclick="this.closest('dialog').close()">Fermer</button>
+
+<button onclick="this.closest('dialog').close()">
+
+Fermer
+
+</button>
+
 <div id="preview"></div>
+
 </dialog>
+
+<footer>
+
+© 2026 Éclat de Coco Official
+• Côte d'Ivoire 🌿🥥
+
+</footer>
 
 <script src="./gestion.js"></script>
 
@@ -165,14 +293,178 @@
 let editing = null;
 let existing = [];
 let pending = [];
+let previousSupplier = '';
 
 const requested = new URLSearchParams(location.search).get('supplier');
 
-$('supplier').innerHTML =
-'<option value="">Sans fournisseur</option>' +
-suppliers.map(s => `
-<option value="${esc(s.id)}">${esc(s.name)}</option>
-`).join('');
+/* ================= FOURNISSEURS ================= */
+
+function updateSupplierFilter(){
+
+const select = $('filterSupplier');
+
+const old = select.value;
+
+select.innerHTML = '<option value="">Tous les fournisseurs</option>';
+
+suppliers.slice().sort((a,b) =>
+String(a.name).localeCompare(String(b.name),'fr')
+).forEach(s => {
+
+const option = document.createElement('option');
+
+option.value = s.id;
+
+option.textContent = s.name;
+
+select.appendChild(option);
+
+});
+
+select.value = Array.from(select.options).some(o => o.value === old)
+? old : '';
+
+}
+
+function updateSupplierLists(){
+
+refreshSupplierSelect();
+
+updateSupplierFilter();
+
+}
+
+$('supplier').addEventListener('pointerdown',() => {
+
+refreshSupplierSelect();
+
+});
+
+$('supplier').onchange = function(){
+
+if(this.value === '__new_supplier__'){
+
+this.value = previousSupplier;
+
+openQuickSupplier();
+
+}else{
+
+previousSupplier = this.value;
+
+}
+
+};
+
+$('addSupplierBtn').onclick = openQuickSupplier;
+
+function openQuickSupplier(){
+
+previousSupplier = $('supplier').value;
+
+$('quickSupplierForm').reset();
+
+$('quickCountry').value = "Côte d'Ivoire";
+
+$('duplicateMessage').textContent = '';
+
+$('quickSupplierDialog').showModal();
+
+$('quickName').focus();
+
+}
+
+function closeQuickSupplier(){
+
+$('quickSupplierDialog').close();
+
+refreshSupplierSelect(previousSupplier);
+
+}
+
+$('quickName').oninput = function(){
+
+const found = findSupplierByName(this.value);
+
+$('duplicateMessage').textContent = found
+
+? 'Ce fournisseur existe déjà : ' + found.name + '. Son dossier sera utilisé.'
+
+: '';
+
+};
+
+$('quickSupplierForm').onsubmit = function(event){
+
+event.preventDefault();
+
+try{
+
+const result = createQuickSupplier({
+
+name:$('quickName').value,
+
+company:$('quickCompany').value,
+
+type:$('quickType').value,
+
+phone:$('quickPhone').value,
+
+email:$('quickEmail').value,
+
+country:$('quickCountry').value,
+
+address:$('quickAddress').value
+
+});
+
+$('quickSupplierDialog').close();
+
+refreshSupplierSelect(result.supplier.id);
+
+previousSupplier = result.supplier.id;
+
+updateSupplierFilter();
+
+alert(result.created
+
+? 'Fournisseur enregistré et sélectionné ✓'
+
+: 'Fournisseur existant sélectionné ✓'
+
+);
+
+}catch(error){
+
+alert(error.message);
+
+}
+
+};
+
+/* ================= DATE ================= */
+
+function localDate(){
+
+const parts = new Intl.DateTimeFormat('fr-FR',{
+
+timeZone:'Africa/Abidjan',
+
+year:'numeric',
+
+month:'2-digit',
+
+day:'2-digit'
+
+}).formatToParts(new Date());
+
+const get = type => parts.find(p => p.type === type).value;
+
+return `${get('year')}-${get('month')}-${get('day')}`;
+
+}
+
+/* ================= PAIEMENT ================= */
 
 function setStatus(){
 
@@ -186,64 +478,78 @@ $('paid').disabled = !partial;
 
 $('status').onchange = setStatus;
 
-function localDate(){
+function paymentStatus(e){
 
-const parts = new Intl.DateTimeFormat('fr-FR',{
-timeZone:'Africa/Abidjan',
-year:'numeric',
-month:'2-digit',
-day:'2-digit'
-}).formatToParts(new Date());
+if(paid(e) === Number(e.amount)) return 'full';
 
-const get = type => parts.find(p => p.type === type).value;
+if(paid(e) === 0) return 'none';
 
-return `${get('year')}-${get('month')}-${get('day')}`;
+return 'partial';
 
 }
+
+/* ================= FORMULAIRE ================= */
 
 function resetForm(){
 
 if($('save').disabled) return;
 
 editing = null;
+
 existing = [];
+
 pending = [];
 
 $('form').reset();
 
 $('date').value = localDate();
 
-$('supplier').value =
-suppliers.some(s => s.id === requested)
-? requested : '';
+refreshSupplierSelect(requested || '');
+
+previousSupplier = $('supplier').value;
 
 $('formTitle').textContent = 'Ajouter une dépense';
 
 setStatus();
+
 attachments();
 
 }
+
+/* ================= PIÈCES JOINTES ================= */
 
 function attachments(){
 
 $('attachments').innerHTML =
 
 existing.map((f,i) => `
+
 <p>
+
 📎 ${esc(f.name)}
+
 <button type="button" data-file="${esc(f.id)}">Voir</button>
+
 <button type="button" data-old="${i}">Retirer</button>
+
 </p>
+
 `).join('')
 
 +
 
 pending.map((f,i) => `
+
 <p>
+
 📎 ${esc(f.name)}
+
 <small>Prêt à enregistrer</small>
+
 <button type="button" data-new="${i}">Retirer</button>
+
 </p>
+
 `).join('');
 
 }
@@ -255,13 +561,19 @@ if($('save').disabled) return;
 const d = e.target.dataset;
 
 if(d.old !== undefined){
+
 existing.splice(Number(d.old),1);
+
 attachments();
+
 }
 
 if(d.new !== undefined){
+
 pending.splice(Number(d.new),1);
+
 attachments();
+
 }
 
 };
@@ -273,8 +585,11 @@ $(k).onchange = e => {
 for(const f of e.target.files){
 
 if(f.size > 20 * 1024 * 1024){
+
 alert('Maximum 20 Mo par fichier');
+
 continue;
+
 }
 
 pending.push(f);
@@ -289,28 +604,48 @@ attachments();
 
 });
 
+/* ================= AFFICHAGE ================= */
+
 function render(){
 
-const q = $('search').value.toLowerCase();
+const q = $('search').value.toLowerCase().trim();
+
 const m = $('month').value;
 
+const supplier = $('filterSupplier').value;
+
+const payment = $('filterPayment').value;
+
 const a = expenses.filter(e =>
-(!m || e.date?.startsWith(m)) &&
-[e.name,e.category,supplierName(e.supplierId)]
+
+(!m || e.date?.startsWith(m))
+
+&& (!supplier || e.supplierId === supplier)
+
+&& (!payment || paymentStatus(e) === payment)
+
+&& [e.name,e.category,supplierName(e.supplierId),e.reference]
+
 .join(' ').toLowerCase().includes(q)
+
 );
 
 $('metrics').innerHTML = [
 
 ['Total des dépenses',total(a)],
+
 ['Total payé',paidTotal(a)],
+
 ['Reste à payer',total(a)-paidTotal(a)]
 
-].map(([l,v]) => `
+].map(([label,value]) => `
 
 <div class="metric">
-${l}
-<strong>${money(v)}</strong>
+
+${label}
+
+<strong>${money(value)}</strong>
+
 </div>
 
 `).join('');
@@ -320,46 +655,76 @@ $('rows').innerHTML = a.slice().reverse().map(e => `
 <tr>
 
 <td>
-${esc(e.name)}
+
+<strong>${esc(e.name)}</strong>
+
 <br>
+
 <small>${esc(e.category)}</small>
+
 </td>
 
 <td>${esc(supplierName(e.supplierId))}</td>
 
 <td>
+
 ${money(e.amount)}
+
 <br>
+
 <small>Payé : ${money(paid(e))}</small>
+
 <br>
-<small>
-${paid(e) === Number(e.amount)
+
+<small>Reste : ${money(Number(e.amount)-paid(e))}</small>
+
+<br>
+
+<small>${
+
+paymentStatus(e) === 'full'
+
 ? '✓ Payé'
-: paid(e) === 0
+
+: paymentStatus(e) === 'none'
+
 ? 'Non payé'
-: 'Paiement partiel'}
-</small>
+
+: 'Paiement partiel'
+
+}</small>
+
 </td>
 
 <td>
+
 ${esc(e.date)}
+
 <br>
+
 <small>${esc(stamp(e.createdAt))}</small>
+
 </td>
 
-<td>${docs(e)}</td>
+<td>${docs(e) || '—'}</td>
 
 <td>
+
 <button data-edit="${esc(e.id)}">Modifier</button>
+
 <button class="danger" data-delete="${esc(e.id)}">Supprimer</button>
+
 </td>
 
 </tr>
 
 `).join('') ||
+
 '<tr><td colspan="6">Aucune dépense</td></tr>';
 
 }
+
+/* ================= MODIFIER ================= */
 
 function edit(e){
 
@@ -370,42 +735,49 @@ existing = [...(e.files || [])];
 pending = [];
 
 for(const k of [
+
 'name','category','amount','date',
+
 'method','reference','notes'
+
 ]){
 
 $(k).value = e[k] ?? '';
 
 }
 
-$('supplier').value = e.supplierId || '';
+refreshSupplierSelect(e.supplierId || '');
 
-$('status').value =
-paid(e) === Number(e.amount)
-? 'full'
-: paid(e) === 0
-? 'none'
-: 'partial';
+previousSupplier = $('supplier').value;
+
+$('status').value = paymentStatus(e);
 
 $('paid').value = paid(e);
 
 setStatus();
+
 attachments();
 
 $('formTitle').textContent = 'Modifier la dépense';
 
 $('name').focus();
 
+window.scrollTo(0,0);
+
 }
 
-$('rows').onclick = async ev => {
+/* ================= ACTIONS ================= */
+
+$('rows').onclick = async event => {
 
 if($('save').disabled) return;
 
-const d = ev.target.dataset;
+const d = event.target.dataset;
 
 const e = expenses.find(
+
 e => String(e.id) === (d.edit ?? d.delete)
+
 );
 
 if(!e) return;
@@ -422,9 +794,7 @@ if(!confirm('Supprimer cette dépense et ses factures ?')) return;
 
 try{
 
-const next = read('expenses').filter(
-x => x.id !== e.id
-);
+const next = read('expenses').filter(x => x.id !== e.id);
 
 write('expenses',next);
 
@@ -444,9 +814,9 @@ await fileOp('readwrite',s => s.delete(f.id));
 
 }
 
-}catch(err){
+}catch(error){
 
-alert(err.message);
+alert(error.message);
 
 }
 
@@ -454,42 +824,73 @@ alert(err.message);
 
 };
 
-$('form').onsubmit = async ev => {
+/* ================= ENREGISTREMENT ================= */
 
-ev.preventDefault();
+$('form').onsubmit = async event => {
+
+event.preventDefault();
 
 if($('save').disabled) return;
 
 const amount = Number($('amount').value);
 
 const p =
+
 $('status').value === 'full'
+
 ? amount
+
 : $('status').value === 'none'
+
 ? 0
+
 : Number($('paid').value);
 
 if(
+
 !$('name').value.trim()
+
 || !Number.isFinite(amount)
+
 || amount <= 0
+
 || !Number.isFinite(p)
+
 || p < 0
+
 || p > amount
+
 || ($('status').value === 'partial' && (p <= 0 || p >= amount))
+
 ){
 
-return alert('Vérifiez le montant et le paiement.');
+alert('Vérifiez le montant et le paiement.');
+
+return;
 
 }
 
-expenses = read('expenses');
+const selectedSupplier = $('supplier').value;
+
+syncData();
+
+if(selectedSupplier && !suppliers.some(s => s.id === selectedSupplier)){
+
+alert('Veuillez sélectionner un fournisseur valide.');
+
+refreshSupplierSelect();
+
+return;
+
+}
 
 const old = expenses.find(e => e.id === editing);
 
 if(editing !== null && !old){
 
-return alert('Cette dépense a été supprimée.');
+alert('Cette dépense a été supprimée.');
+
+return;
 
 }
 
@@ -507,9 +908,9 @@ amount,
 
 paid:p,
 
-date:$('date').value,
+supplierId:selectedSupplier,
 
-supplierId:$('supplier').value,
+date:$('date').value,
 
 method:$('method').value,
 
@@ -518,7 +919,9 @@ reference:$('reference').value,
 notes:$('notes').value,
 
 createdAt:old
+
 ? old.createdAt ?? null
+
 : new Date().toISOString(),
 
 updatedAt:new Date().toISOString()
@@ -567,6 +970,12 @@ throw new Error('Cette dépense a été supprimée.');
 
 }
 
+if(data.supplierId && !read('suppliers').some(s => s.id === data.supplierId)){
+
+throw new Error('Ce fournisseur a été supprimé.');
+
+}
+
 const next = old
 
 ? current.map(e => e.id === old.id ? data : e)
@@ -575,9 +984,9 @@ const next = old
 
 write('expenses',next);
 
-committed = true;
-
 expenses = next;
+
+committed = true;
 
 for(const f of old?.files || []){
 
@@ -591,7 +1000,7 @@ await fileOp('readwrite',s => s.delete(f.id));
 
 alert('Dépense enregistrée avec succès ✓');
 
-}catch(err){
+}catch(error){
 
 if(!committed){
 
@@ -611,7 +1020,7 @@ alert(committed
 
 ? 'Dépense enregistrée. Nettoyage des documents incomplet.'
 
-: 'Erreur : ' + err.message
+: 'Erreur : ' + error.message
 
 );
 
@@ -635,11 +1044,60 @@ setStatus();
 
 };
 
+/* ================= SYNCHRONISATION ================= */
+
+function refreshPage(){
+
+if($('save').disabled) return;
+
+syncData();
+
+updateSupplierLists();
+
+render();
+
+}
+
+window.addEventListener('pageshow',refreshPage);
+
+window.addEventListener('focus',refreshPage);
+
+window.addEventListener('storage',event => {
+
+if(
+
+event.key === 'suppliers'
+
+|| event.key === 'expenses'
+
+|| event.key === null
+
+){
+
+refreshPage();
+
+}
+
+});
+
+document.addEventListener('visibilitychange',() => {
+
+if(!document.hidden){
+
+refreshPage();
+
+}
+
+});
+
+document.addEventListener('suppliersUpdated',refreshPage);
+
+/* ================= FILTRES ================= */
+
 $('search').oninput = render;
 
 $('month').oninput = render;
 
-function tick(){
 
 $('clock').textContent =
 
@@ -648,26 +1106,11 @@ $('clock').textContent =
 stamp(new Date().toISOString());
 
 }
+/* ================= INITIALISATION ================= */
 
-window.addEventListener('storage',e => {
+syncData();
 
-if(
-
-e.key === 'expenses'
-
-&& editing === null
-
-&& !$('save').disabled
-
-){
-
-expenses = read('expenses');
-
-render();
-
-}
-
-});
+updateSupplierLists();
 
 resetForm();
 
