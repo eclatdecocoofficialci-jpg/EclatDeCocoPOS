@@ -1,0 +1,260 @@
+/* ÉCLAT DE COCO OFFICIAL */
+/* SUPPLIERS & EXPENSES */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #fff2f7;
+  color: #33252c;
+  font-family: Poppins, system-ui, sans-serif;
+}
+
+/* HEADER */
+
+header {
+  background: #e91e63;
+  color: white;
+  text-align: center;
+  padding: 18px;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+/* NAVIGATION */
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+  background: white;
+}
+
+nav a, .soft {
+  background: #f8c5d7;
+  color: #432735;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+nav a.active,
+button.primary {
+  background: #e91e63;
+  color: white;
+}
+
+/* ORGANISATION DES PANNEAUX */
+
+main {
+  padding: 20px;
+  display: grid;
+  grid-template-columns:
+    minmax(280px, 1fr) minmax(0, 2fr);
+  gap: 20px;
+  align-items: start;
+}
+
+section, dialog {
+  background: white;
+  border: 0;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 4px 16px #e91e6310;
+  min-width: 0;
+}
+
+h2, h3 {
+  color: #e91e63;
+  margin: 0 0 15px;
+}
+
+/* FORMULAIRES */
+
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 10px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 11px;
+  border: 1.5px solid #f8bbd0;
+  border-radius: 9px;
+  font: inherit;
+  background: white;
+  color: inherit;
+  margin: 5px 0;
+}
+
+/* BOUTONS */
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  border-radius: 9px;
+  padding: 10px;
+  background: #f8c5d7;
+  color: #432735;
+}
+
+button.primary {
+  width: 100%;
+  margin-top: 12px;
+}
+
+button.danger {
+  color: #a30038;
+  background: #ffe6ef;
+}
+
+/* CARTES STATISTIQUES */
+
+.cards {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.metric, .supplier {
+  background: #fff2f7;
+  padding: 14px;
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+
+.metric strong {
+  display: block;
+  color: #e91e63;
+  font-size: 19px;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.row > * {
+  flex: 1;
+}
+
+/* TABLEAUX */
+
+.scroll {
+  overflow: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+
+td, th {
+  padding: 10px;
+  border-bottom: 1px solid #f8bbd0;
+  text-align: left;
+}
+
+th {
+  background: #ffe6ef;
+  color: #c2185b;
+}
+
+/* JOINDRE UNE FACTURE */
+
+.upload {
+  border: 2px dashed #f8bbd0;
+  border-radius: 14px;
+  padding: 16px;
+  text-align: center;
+  background: #fff8fb;
+  margin-top: 12px;
+}
+
+.upload input {
+  display: none;
+}
+
+.upload label {
+  cursor: pointer;
+  color: #c2185b;
+  background: #fce4ec;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+small {
+  color: #77616b;
+}
+
+/* FOOTER */
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #77616b;
+}
+
+/* FENÊTRE DOSSIER FOURNISSEUR */
+
+dialog {
+  width: min(850px, 94vw);
+  max-height: 90vh;
+  overflow: auto;
+}
+
+dialog::backdrop {
+  background: #0006;
+}
+
+/* APERÇU FACTURES */
+
+#preview img,
+#preview iframe {
+  width: 100%;
+  margin-top: 10px;
+}
+
+#preview iframe {
+  height: 65vh;
+}
+
+a {
+  color: #c2185b;
+}
+
+/* RESPONSIVE IPAD ET IPHONE */
+
+@media (max-width: 760px) {
+  main {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* IMPRESSION */
+
+@media print {
+  header, nav, footer, button, main {
+    display: none !important;
+  }
+
+  dialog {
+    position: static;
+    max-height: none;
+    width: 100%;
+    box-shadow: none;
+  }
+}
