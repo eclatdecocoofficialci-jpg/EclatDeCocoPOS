@@ -177,18 +177,35 @@ function render(){
 }
 
 function addSupplier(){
-  const s={
-    name:name.value,
-    company:company.value,
-    phone:phone.value,
-    email:email.value,
-    address:address.value
+
+  const s = {
+    id: crypto.randomUUID(),
+    name: document.getElementById("name").value.trim(),
+    company: document.getElementById("company").value.trim(),
+    phone: document.getElementById("phone").value.trim(),
+    email: document.getElementById("email").value.trim(),
+    address: document.getElementById("address").value.trim(),
+    createdAt: new Date().toISOString()
   };
-  if(!s.name)return alert("Nom requis");
+
+  if(!s.name){
+    alert("Nom requis");
+    return;
+  }
+
   suppliers.push(s);
-  localStorage.setItem("suppliers",JSON.stringify(suppliers));
-  name.value=company.value=phone.value=email.value=address.value="";
+
+  localStorage.setItem("suppliers", JSON.stringify(suppliers));
+
+  document.getElementById("name").value = "";
+  document.getElementById("company").value = "";
+  document.getElementById("phone").value = "";
+  document.getElementById("email").value = "";
+  document.getElementById("address").value = "";
+
   render();
+
+  alert("Fournisseur enregistré avec succès !");
 }
 
 function removeSupplier(i){
